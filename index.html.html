@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Will you be my valentine?</title>
+  <style>
+    :root { --pink:#ff3b6b; --bg1:#fff; --bg2:#ffe6ee; }
+    body{
+      margin:0; height:100vh; display:flex; align-items:center; justify-content:center;
+      background: radial-gradient(circle at top, var(--bg1), var(--bg2));
+      font-family: system-ui, -apple-system, "Noto Sans Thai", sans-serif;
+      overflow:hidden;
+    }
+    .card{
+      width:min(520px, 92vw);
+      padding:28px 22px;
+      text-align:center;
+      background: rgba(255,255,255,.75);
+      backdrop-filter: blur(10px);
+      border-radius:18px;
+      box-shadow: 0 18px 60px rgba(0,0,0,.12);
+      position:relative;
+    }
+    h1{ margin:0 0 18px; font-size:22px; color:#ff2f63; font-weight:800; }
+    .arena{
+      position:relative;
+      height:160px;
+      margin-top:8px;
+    }
+    button{
+      border:0; cursor:pointer;
+      font-weight:800;
+      border-radius:999px;
+      padding:12px 26px;
+      font-size:16px;
+      transition: transform .08s ease;
+      user-select:none;
+      touch-action: manipulation;
+    }
+    #yes{
+      background: var(--pink);
+      color:#fff;
+      box-shadow: 0 12px 28px rgba(255,59,107,.35);
+    }
+    #yes:active{ transform: scale(.98); }
+    #no{
+      position:absolute;
+      background:#e9e9ef;
+      color:#333;
+    }
+    .msg{
+      margin-top:14px;
+      font-size:16px;
+      font-weight:700;
+      color:#222;
+      min-height:22px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Bew, will you be my valentine?</h1>
+
+    <div class="arena" id="arena">
+      <button id="yes">YES</button>
+      <button id="no" aria-label="No">NO</button>
+    </div>
+
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <script>
+    const arena = document.getElementById('arena');
+    const noBtn  = document.getElementById('no');
+    const yesBtn = document.getElementById('yes');
+    const msg    = document.getElementById('msg');
+
+    // วางตำแหน่งเริ่มต้น
+    function placeInitial(){
+      const a = arena.getBoundingClientRect();
+      noBtn.style.left = (a.width - noBtn.offsetWidth - 16) + "px";
+      noBtn.style.top  = (a.height/2 - noBtn.offsetHeight/2) + "px";
+      yesBtn.style.marginTop = "52px";
+    }
+
+    // สุ่มตำแหน่งใหม่ภายใน arena (กันไม่ให้หลุดขอบ)
+    function randomPos(){
+      const pad = 8;
+      const w = arena.clientWidth;
+      const h = arena.clientHeight;
+      const bw = noBtn.offsetWidth;
+      const bh = noBtn.offsetHeight;
+
+      const x = Math.max(pad, Math.floor(Math.random() * (w - bw - pad*2)) + pad);
+      const y = Math.max(pad, Math.floor(Math.random() * (h - bh - pad*2)) + pad);
+
+      noBtn.style.left = x + "px";
+      noBtn.style.top  = y + "px";
+    }
+
+    // ให้ NO หนี: จ่อเมาส์/แตะมือถือ = หนี
+    const flee = (e) => {
+      e.preventDefault?.();
+      randomPos();
+    };
+
+    // เดสก์ท็อป
+    noBtn.addEventListener('mouseenter', flee);
+    noBtn.addEventListener('mouseover', flee);
+
+    // มือถือ (แตะโดนปุ๊บหนี)
+    noBtn.addEventListener('touchstart', flee, { passive:false });
+
+    yesBtn.addEventListener('click', () => {
+      msg.textContent = "เย้! 💖 ตอบ YES แล้วนะ";
+      // ปิดปุ่ม NO ไปเลยก็ได้
+      noBtn.style.display = "none";
+    });
+
+    // กันกรณีปุ่มยังไม่คำนวณขนาดตอนโหลด
+    window.addEventListener('load', () => {
+      placeInitial();
+      // เผื่อ font/ขนาดเปลี่ยน
+      setTimeout(placeInitial, 50);
+    });
+    window.addEventListener('resize', placeInitial);
+  </script>
+</body>
+</html>
